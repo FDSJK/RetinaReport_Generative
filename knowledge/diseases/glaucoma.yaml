@@ -1,0 +1,36 @@
+disease: 青光眼性视神经病变
+disease_en: Glaucomatous Optic Neuropathy
+category: 视神经疾病
+risk_factors: ["高眼压", "年龄>40岁", "青光眼家族史", "高度近视", "糖尿病"]
+imaging_findings:
+  - 视盘杯盘比增大（C/D > 0.5）
+  - 盘沿变窄/切迹
+  - 视盘周围萎缩弧
+  - 视网膜神经纤维层缺损（RNFLD）
+  - 视盘线状出血（Drance出血）
+  - 视网膜神经纤维层楔形缺损
+lesion_triggers: {}
+differential:
+  - 生理性大视杯
+  - 前部缺血性视神经病变
+  - 压迫性视神经病变
+severity_grading:
+  早期: C/D 0.5-0.7，局限RNFLD
+  中期: C/D 0.7-0.85，弥漫RNFLD
+  晚期: C/D > 0.85，广泛RNFLD+视野缺损
+recommendations:
+  - recommendation: 建议测量眼压（Goldmann压平眼压计）
+    level: A
+    source: 中国青光眼诊疗指南
+  - recommendation: 建议行视盘OCT（RNFL厚度+GCC分析）
+    level: A
+    source: 中国青光眼诊疗指南
+  - recommendation: 建议行视野检查（Humphrey 24-2或30-2）
+    level: A
+    source: 中国青光眼诊疗指南
+  - recommendation: 若眼压升高，建议降眼压治疗（药物/激光/手术）
+    level: A
+    source: OHTS / EMGT
+  - recommendation: 建议长期随访（每3-12月，依分期而定）
+    level: A
+    source: 中国青光眼诊疗指南

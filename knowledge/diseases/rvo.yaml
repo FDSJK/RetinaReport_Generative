@@ -1,0 +1,43 @@
+disease: 视网膜静脉阻塞
+disease_en: Retinal Vein Occlusion
+category: 血管性疾病
+risk_factors: ["高血压", "糖尿病", "高血脂", "青光眼", "高同型半胱氨酸血症"]
+imaging_findings:
+  - 视网膜出血（火焰状/片状，沿静脉分布）
+  - 棉绒斑
+  - 视网膜静脉迂曲扩张
+  - 视盘水肿
+  - 黄斑水肿
+  - 侧支循环形成
+  - 无灌注区（FFA可见）
+lesion_triggers:
+  hemorrhage_count:
+    threshold: 10
+    description: "≥10处出血灶需警惕RVO"
+  cotton_wool_spot_count:
+    threshold: 2
+    description: "≥2处棉绒斑需警惕RVO"
+differential:
+  - 糖尿病视网膜病变
+  - 高血压视网膜病变
+  - 眼部缺血综合征
+severity_grading:
+  CRVO非缺血型: 静脉迂曲扩张，散在出血，无显著无灌注区
+  CRVO缺血型: 大量出血+棉绒斑，FFA示大面积无灌注区。虹膜新生血管风险>45%
+  BRVO: 沿阻塞静脉分布区的出血/渗出/水肿
+recommendations:
+  - recommendation: 建议行OCT检查明确黄斑水肿程度
+    level: A
+    source: SCORE2 / 中国RVO诊疗共识
+  - recommendation: 建议行FFA检查明确无灌注区范围
+    level: A
+    source: 中国RVO诊疗共识
+  - recommendation: 若OCT确认黄斑水肿，建议抗VEGF治疗（雷珠单抗/阿柏西普）
+    level: A
+    source: SCORE2 / LEAVO
+  - recommendation: 若存在大面积无灌注区或虹膜新生血管，建议行PRP
+    level: A
+    source: CVOS
+  - recommendation: 建议内科排查高血压/糖尿病/高血脂等全身危险因素
+    level: A
+    source: 临床常规

@@ -1,0 +1,36 @@
+disease: 中心性浆液性脉络膜视网膜病变
+disease_en: Central Serous Chorioretinopathy
+category: 黄斑疾病
+risk_factors: ["精神压力", "A型性格", "糖皮质激素使用史", "妊娠", "库欣综合征"]
+imaging_findings:
+  - 黄斑区局限性浆液性视网膜脱离
+  - RPE渗漏点（FFA可见炊烟状/墨渍状渗漏）
+  - 浆液性PED
+lesion_triggers:
+  subretinal_fluid:
+    description: "视网膜下积液需警惕CSR"
+  pigment_epithelial_detachment:
+    description: "PED存在需警惕慢性CSR"
+differential:
+  - 湿性AMD（CNV）
+  - 息肉状脉络膜血管病变（PCV）
+  - 葡萄膜炎继发渗出性脱离
+severity_grading:
+  急性CSR: 起病<3月，黄斑区浆液性脱离，RPE渗漏点
+  慢性CSR: 持续>3月，RPE弥漫失代偿，下方重力区RPE萎缩带
+recommendations:
+  - recommendation: 建议行OCT检查确认浆液性脱离范围及视网膜下液量
+    level: A
+    source: 中国CSC诊疗专家共识
+  - recommendation: 建议行FFA+ICGA明确渗漏点和脉络膜高通透性状态
+    level: B
+    source: 中国CSC诊疗专家共识
+  - recommendation: "急性CSR：建议观察3月，多数可自行吸收；避免糖皮质激素"
+    level: A
+    source: 中国CSC诊疗专家共识
+  - recommendation: 慢性CSR或视力需求高者：考虑阈值下微脉冲激光或半量PDT
+    level: B
+    source: PLACE / 中国CSC诊疗专家共识
+  - recommendation: 若怀疑继发CNV（OCTA可见CNV网络），行抗VEGF治疗
+    level: B
+    source: 临床常规

@@ -1,0 +1,60 @@
+disease: 糖尿病视网膜病变
+disease_en: Diabetic Retinopathy
+category: 血管性疾病
+risk_factors: ["糖尿病史", "高血压", "高血脂"]
+imaging_findings:
+  - 微动脉瘤
+  - 视网膜出血（点片状/火焰状）
+  - 硬性渗出
+  - 棉绒斑
+  - 静脉串珠
+  - IRMA（视网膜内微血管异常）
+  - 新生血管
+  - 玻璃体积血
+  - 视网膜前出血
+lesion_triggers:
+  hemorrhage_count:
+    threshold: 5
+    description: "≥5处出血灶提示至少中度NPDR"
+  microaneurysm_count:
+    threshold: 5
+    description: "≥5处微动脉瘤提示DR可能"
+  hard_exudate_count:
+    threshold: 5
+    description: "≥5处硬性渗出提示DR可能"
+  cotton_wool_spot_count:
+    threshold: 2
+    description: "≥2处棉绒斑提示DR可能"
+  neovascularization_present:
+    description: "新生血管存在提示PDR"
+  vitreous_hemorrhage:
+    description: "玻璃体积血提示PDR"
+differential:
+  - 视网膜静脉阻塞
+  - 高血压视网膜病变
+  - 放射性视网膜病变
+severity_grading:
+  无明显DR: 未见明显DR相关改变
+  轻度NPDR: 仅有微动脉瘤
+  中度NPDR: "介于轻度和重度之间（微动脉瘤+出血+渗出，未达4-2-1标准）"
+  重度NPDR: "4-2-1规则：任一象限>20处视网膜内出血，或≥2象限静脉串珠，或≥1象限显著IRMA"
+  PDR: 新生血管 / 玻璃体积血 / 视网膜前出血
+recommendations:
+  - recommendation: 建议行OCT检查评估黄斑水肿
+    level: B
+    source: 中国DR诊疗指南(2024)
+  - recommendation: 建议行FFA检查明确无灌注区范围
+    level: A
+    source: 中国DR诊疗指南(2024)
+  - recommendation: 若OCT确认黄斑水肿，考虑抗VEGF治疗（雷珠单抗/阿柏西普/康柏西普）
+    level: B
+    source: Protocol T / 中国DME诊疗共识
+  - recommendation: 若达重度NPDR或PDR，建议行全视网膜光凝（PRP）
+    level: A
+    source: ETDRS / 中国DR诊疗指南(2024)
+  - recommendation: 建议内分泌科会诊，严格控制血糖（HbA1c<7%）、血压（<130/80mmHg）、血脂
+    level: A
+    source: DCCT/UKPDS
+  - recommendation: 眼科定期随访（轻度3-6月，中度1-3月，重度/PRP后1月内）
+    level: B
+    source: 中国DR诊疗指南(2024)

@@ -1,0 +1,17 @@
+disease: 正常眼底
+disease_en: Normal Fundus
+category: 正常
+risk_factors: []
+imaging_findings:
+  - 视盘边界清晰，色泽正常，C/D ≤ 0.3
+  - 视网膜血管走行正常，A:V ≈ 2:3
+  - 黄斑中心凹反光可见
+  - 视网膜无出血、渗出、水肿
+  - 周边部未见明显变性区
+lesion_triggers: {}
+differential: []
+severity_grading: {}
+recommendations:
+  - recommendation: 建议定期眼科体检（每年1次）
+    level: B
+    source: 临床常规

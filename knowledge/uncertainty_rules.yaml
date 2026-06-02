@@ -1,0 +1,13 @@
+model_positive_detection_negative:
+  description: "影像分析提示{lesion}样改变，检测未见明显定量异常"
+  terminology: "可疑"
+  suggestion: "建议随访观察或进一步检查确认"
+
+detection_positive_model_negative:
+  description: "检测提示{count}处{lesion}，影像分析未见明显对应改变"
+  terminology: "请结合临床"
+  suggestion: "建议结合临床判断"
+
+qualitative_only:
+  agreed: "无分歧"
+  conflict: "影像分析提示{model_finding}，检测未见明显{lesion}——可疑"

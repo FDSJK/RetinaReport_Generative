@@ -1,0 +1,27 @@
+disease: 视网膜动脉阻塞
+disease_en: Retinal Artery Occlusion
+category: 血管性疾病
+risk_factors: ["高血压", "糖尿病", "高血脂", "心房颤动", "颈动脉狭窄", "心脏瓣膜病"]
+imaging_findings:
+  - 视网膜动脉变细
+  - 视网膜后极部灰白色水肿（樱桃红斑）
+  - 视网膜动脉内栓子可见
+  - 睫状视网膜动脉（部分保留）
+lesion_triggers: {}
+differential:
+  - 眼动脉阻塞
+  - 前部缺血性视神经病变
+severity_grading:
+  CRAO: "视网膜中央动脉阻塞——后极部视网膜灰白色水肿，黄斑樱桃红斑"
+  BRAO: 视网膜分支动脉阻塞——沿阻塞分支分布区的视网膜水肿
+  Ophthalmic_Artery_Occlusion: 眼动脉阻塞——无樱桃红斑的视网膜水肿+脉络膜无灌注
+recommendations:
+  - recommendation: 眼科急诊处理——立即降眼压（前房穿刺/碳酸酐酶抑制剂）、眼球按摩
+    level: A
+    source: 中国RAO诊疗专家共识
+  - recommendation: 建议紧急神经内科/心内科会诊，排查栓塞来源（颈动脉超声、心脏超声、Holter）
+    level: A
+    source: AHA/ASA指南
+  - recommendation: CRAO发病<4.5h，若无禁忌证可考虑静脉溶栓（争议中，需神经内科评估）
+    level: B
+    source: AHA/ASA指南

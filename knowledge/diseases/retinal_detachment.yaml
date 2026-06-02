@@ -1,0 +1,34 @@
+disease: 视网膜脱离
+disease_en: Retinal Detachment
+category: 视网膜疾病
+risk_factors: ["高度近视", "外伤史", "眼部手术史", "视网膜脱离家族史", "视网膜格子样变性"]
+imaging_findings:
+  - 视网膜隆起，呈灰白色波浪状
+  - 视网膜裂孔（马蹄孔/圆孔/锯齿缘离断）
+  - 视网膜下积液
+  - 玻璃体色素颗粒（烟尘征，提示裂孔存在）
+  - 增殖性玻璃体视网膜病变
+lesion_triggers:
+  retinal_tear:
+    description: "视网膜裂孔存在，需紧急处理"
+  retinal_detachment:
+    description: "视网膜脱离存在，需紧急处理"
+differential:
+  - 渗出性视网膜脱离
+  - 牵拉性视网膜脱离（DR/PDR相关）
+  - 视网膜劈裂
+severity_grading:
+  孔源性RD_黄斑在位: 裂孔存在，脱离未累及黄斑（急诊手术）
+  孔源性RD_黄斑脱离: 脱离已累及黄斑（限期手术）
+  牵拉性RD: PDR等引起，玻璃体视网膜牵拉所致
+  渗出性RD: 葡萄膜炎/肿瘤等引起，无裂孔
+recommendations:
+  - recommendation: "孔源性RD：急诊手术（巩膜扣带术/玻璃体切除术）——黄斑在位者应24h内手术"
+    level: A
+    source: 中国视网膜脱离诊疗指南
+  - recommendation: 若为牵拉性RD（PDR相关），建议玻璃体切除术
+    level: A
+    source: 中国DR诊疗指南(2024)
+  - recommendation: 若为渗出性RD，需查找原发病（葡萄膜炎/肿瘤等）
+    level: A
+    source: 临床常规

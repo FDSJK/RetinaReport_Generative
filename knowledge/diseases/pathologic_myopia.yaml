@@ -1,0 +1,40 @@
+disease: 病理性近视
+disease_en: Pathologic Myopia
+category: 退行性疾病
+risk_factors: ["高度近视（屈光度≤-6.0D或眼轴≥26.5mm）", "家族史"]
+imaging_findings:
+  - 豹纹状眼底
+  - 视盘旁萎缩弧（α区/β区）
+  - 后巩膜葡萄肿
+  - 漆裂纹
+  - Fuchs斑
+  - 脉络膜视网膜萎缩
+  - 近视性黄斑劈裂
+  - 近视性CNV
+lesion_triggers:
+  hemorrhage_count:
+    threshold: 1
+    description: "存在出血需警惕近视性CNV或漆裂纹"
+  subretinal_fluid:
+    description: "视网膜下积液需警惕近视性CNV"
+differential:
+  - 年龄相关性黄斑变性
+  - 血管样条纹
+severity_grading:
+  META-PM_Category2: 弥漫性脉络膜视网膜萎缩
+  META-PM_Category3: 斑片状脉络膜视网膜萎缩
+  META-PM_Category4: 黄斑萎缩（累及中心凹）
+  plus_lesions: "漆裂纹 / CNV / Fuchs斑（附加病变）"
+recommendations:
+  - recommendation: 建议行OCT检查明确黄斑区结构（有无劈裂/CNV/萎缩）
+    level: A
+    source: META-PM / 中国病理性近视诊疗共识
+  - recommendation: 若怀疑CNV，建议行OCTA检查
+    level: A
+    source: 中国病理性近视诊疗共识
+  - recommendation: 若确诊近视性CNV，建议抗VEGF治疗
+    level: A
+    source: MYRROR / RADIANCE
+  - recommendation: 建议定期眼底检查（6-12月），监测萎缩进展
+    level: B
+    source: 临床常规

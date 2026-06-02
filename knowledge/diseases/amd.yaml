@@ -1,0 +1,48 @@
+disease: 年龄相关性黄斑变性
+disease_en: Age-related Macular Degeneration
+category: 黄斑疾病
+risk_factors: ["年龄>50岁", "吸烟", "家族史", "高血压"]
+imaging_findings:
+  - 玻璃膜疣
+  - 视网膜色素上皮异常（色素增生/萎缩）
+  - 地图样萎缩
+  - 脉络膜新生血管（CNV）
+  - 视网膜下/视网膜内积液
+  - 视网膜下出血
+  - 盘状瘢痕
+lesion_triggers:
+  drusen_count:
+    threshold: 5
+    description: "≥5处玻璃膜疣提示AMD可能"
+  pigment_epithelial_detachment:
+    description: "PED存在提示AMD可能"
+  subretinal_fluid:
+    description: "视网膜下积液提示湿性AMD或CNV"
+  hemorrhage_count:
+    threshold: 1
+    description: "存在出血需警惕湿性AMD"
+differential:
+  - 病理性近视性黄斑变性
+  - 中心性浆液性脉络膜视网膜病变
+  - 息肉状脉络膜血管病变（PCV）
+severity_grading:
+  早期AMD: 中等大小玻璃膜疣（≥63μm），无色素异常
+  中期AMD: 大玻璃膜疣（≥125μm）和/或RPE异常
+  晚期干性AMD: 地图样萎缩
+  晚期湿性AMD: CNV / 视网膜下积液/出血 / 盘状瘢痕
+recommendations:
+  - recommendation: 建议行OCT检查明确黄斑区结构改变
+    level: A
+    source: AREDS / 中国AMD诊疗指南
+  - recommendation: 若怀疑CNV，建议行OCTA或FFA+ICGA检查
+    level: A
+    source: 中国AMD诊疗指南
+  - recommendation: 若确诊湿性AMD，建议抗VEGF治疗（雷珠单抗/阿柏西普/康柏西普）
+    level: A
+    source: CATT / VIEW / 中国AMD诊疗指南
+  - recommendation: 建议补充AREDS2配方营养补充剂（干性AMD）
+    level: B
+    source: AREDS2
+  - recommendation: 建议使用Amsler表自测，眼科定期随访
+    level: B
+    source: 临床常规
