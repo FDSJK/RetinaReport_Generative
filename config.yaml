@@ -1,0 +1,19 @@
+vision:
+  provider: cloud
+  cloud:
+    model: deepseek-chat
+    model_provider: deepseek
+    temperature: 0.3
+  local:
+    model: qwen2-vl-7b
+    base_url: http://localhost:11434/v1
+    api_key: ollama
+    temperature: 0.3
+
+report:
+  auto_mode: true
+  check_date: null
+
+pdf:
+  page_size: A4
+  font_family: SimSun
