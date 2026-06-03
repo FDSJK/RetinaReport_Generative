@@ -31,14 +31,18 @@ class RiskAssessment(TypedDict):
 
 
 class ReportState(TypedDict):
+    report_id: str
     image_paths: dict
     detection_data: dict
     mode: str
     check_date: Optional[str]
+    output_path: str
+    patient_info: dict
 
     image_findings: dict
     lesion_comparison: dict
-    risk_assessment: RiskAssessment
+    risk_assessment: dict
 
-    report_markdown: str
-    report_pdf_path: str
+    generated_report: str
+    report_approved: bool
+    pdf_path: str
