@@ -67,8 +67,10 @@ def search_guidelines_tool():
 def create_knowledge_tools(loader: KnowledgeLoader | None = None) -> list:
     if loader is None:
         loader = KnowledgeLoader()
+    from langchain_community.tools.pubmed.tool import PubmedQueryRun
+    from langchain_community.tools.ddg_search import DuckDuckGoSearchRun
     return [
-        search_local_kb_tool(loader),
-        search_literature_tool(),
-        search_guidelines_tool(),
+        # search_local_kb_tool(loader),
+        PubmedQueryRun(),
+        DuckDuckGoSearchRun(),
     ]

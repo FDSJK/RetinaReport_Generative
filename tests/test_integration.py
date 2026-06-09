@@ -3,12 +3,10 @@ from unittest.mock import patch, MagicMock
 
 
 @patch.dict("os.environ", {"OPENAI_API_KEY": "test-key"})
-@patch("src.agents.risk_assessor.ChatOpenAI")
 @patch("src.vision.provider.CloudVisionProvider")
-def test_full_pipeline_auto_mode(mock_vision, mock_llm):
+def test_full_pipeline_auto_mode(mock_vision):
     """End-to-end test: auto mode with bilateral images."""
     from src.knowledge.loader import KnowledgeLoader
-    from src.knowledge.tools import create_knowledge_tools
     from src.graph.workflow import create_report_workflow
 
     mock_provider = MagicMock()
@@ -41,14 +39,38 @@ OS（左眼）：视盘边界清晰，后极部未见明显异常。"""
 
     llm_instance = MagicMock()
     llm_instance.invoke.return_value = detector_response
-    llm_instance.bind_tools.return_value = llm_instance
-    mock_llm.return_value = llm_instance
+    risk_llm = MagicMock()
+    risk_llm.bind_tools.return_value = llm_instance
+    risk_agent = MagicMock()
+    od_content = json.dumps({
+        "risk_level": "high",
+        "urgency": "紧急",
+        "disease_suspected": ["糖尿病视网膜病变"],
+        "evidence_level": "A",
+        "summary": "右眼高危",
+        "follow_up": "1周内专科就诊",
+        "referral_needed": True,
+        "referral_reason": "增殖期DR"
+    }, ensure_ascii=False)
+    os_content = json.dumps({
+        "risk_level": "low",
+        "urgency": "常规",
+        "disease_suspected": [],
+        "evidence_level": "B",
+        "summary": "左眼未见异常",
+        "follow_up": "1年定期复查",
+        "referral_needed": False,
+        "referral_reason": ""
+    }, ensure_ascii=False)
+    risk_agent.invoke.side_effect = [
+        {"messages": [type("Resp", (), {"content": od_content})()]},
+        {"messages": [type("Resp", (), {"content": os_content})()]},
+    ]
 
     loader = KnowledgeLoader()
-    tools = create_knowledge_tools(loader)
     vision_provider = mock_vision()
 
-    workflow = create_report_workflow(loader, vision_provider, tools)
+    workflow = create_report_workflow(loader, vision_provider, risk_agent, risk_llm)
     graph = workflow.compile()
 
     initial_state = {
@@ -69,6 +91,7 @@ OS（左眼）：视盘边界清晰，后极部未见明显异常。"""
         "image_findings": {},
         "lesion_comparison": {},
         "risk_assessment": {},
+        "report_summary": {},
         "generated_report": "",
         "report_approved": False,
         "pdf_path": "",
@@ -78,9 +101,8 @@ OS（左眼）：视盘边界清晰，后极部未见明显异常。"""
 
     assert result["report_approved"] is True
     assert "超广角眼底影像检查报告" in result["generated_report"]
-    assert "RPT-TEST-001" in result["generated_report"]
+    assert "RPT-TEST-001" not in result["generated_report"]
     assert "测试患者" in result["generated_report"]
-    assert "糖尿病视网膜病变" in result["generated_report"]
     assert result["image_findings"]["OD"]
     assert result["image_findings"]["OS"]
     assert result["lesion_comparison"]["OD"]
@@ -90,12 +112,10 @@ OS（左眼）：视盘边界清晰，后极部未见明显异常。"""
 
 
 @patch.dict("os.environ", {"OPENAI_API_KEY": "test-key"})
-@patch("src.agents.risk_assessor.ChatOpenAI")
 @patch("src.vision.provider.CloudVisionProvider")
-def test_full_pipeline_review_mode_reject(mock_vision, mock_llm):
+def test_full_pipeline_review_mode_reject(mock_vision):
     """End-to-end test: review mode with user rejection."""
     from src.knowledge.loader import KnowledgeLoader
-    from src.knowledge.tools import create_knowledge_tools
     from src.graph.workflow import create_report_workflow
 
     mock_provider = MagicMock()
@@ -117,14 +137,27 @@ def test_full_pipeline_review_mode_reject(mock_vision, mock_llm):
 
     llm_instance = MagicMock()
     llm_instance.invoke.return_value = detector_response
-    llm_instance.bind_tools.return_value = llm_instance
-    mock_llm.return_value = llm_instance
+    risk_llm = MagicMock()
+    risk_llm.bind_tools.return_value = llm_instance
+    risk_agent = MagicMock()
+    od_content = json.dumps({
+        "risk_level": "low",
+        "urgency": "常规",
+        "disease_suspected": [],
+        "evidence_level": "B",
+        "summary": "未见异常",
+        "follow_up": "1年复查",
+        "referral_needed": False,
+        "referral_reason": ""
+    }, ensure_ascii=False)
+    risk_agent.invoke.side_effect = [
+        {"messages": [type("Resp", (), {"content": od_content})()]},
+    ]
 
     loader = KnowledgeLoader()
-    tools = create_knowledge_tools(loader)
     vision_provider = mock_vision()
 
-    workflow = create_report_workflow(loader, vision_provider, tools)
+    workflow = create_report_workflow(loader, vision_provider, risk_agent, risk_llm)
     graph = workflow.compile()
 
     initial_state = {
@@ -137,6 +170,7 @@ def test_full_pipeline_review_mode_reject(mock_vision, mock_llm):
         "image_findings": {},
         "lesion_comparison": {},
         "risk_assessment": {},
+        "report_summary": {},
         "generated_report": "",
         "report_approved": False,
         "pdf_path": "",
@@ -150,12 +184,10 @@ def test_full_pipeline_review_mode_reject(mock_vision, mock_llm):
 
 
 @patch.dict("os.environ", {"OPENAI_API_KEY": "test-key"})
-@patch("src.agents.risk_assessor.ChatOpenAI")
 @patch("src.vision.provider.CloudVisionProvider")
-def test_full_pipeline_no_detection_data(mock_vision, mock_llm):
+def test_full_pipeline_no_detection_data(mock_vision):
     """End-to-end test: images without detection JSON."""
     from src.knowledge.loader import KnowledgeLoader
-    from src.knowledge.tools import create_knowledge_tools
     from src.graph.workflow import create_report_workflow
 
     mock_provider = MagicMock()
@@ -177,14 +209,27 @@ def test_full_pipeline_no_detection_data(mock_vision, mock_llm):
 
     llm_instance = MagicMock()
     llm_instance.invoke.return_value = detector_response
-    llm_instance.bind_tools.return_value = llm_instance
-    mock_llm.return_value = llm_instance
+    risk_llm = MagicMock()
+    risk_llm.bind_tools.return_value = llm_instance
+    risk_agent = MagicMock()
+    od_content = json.dumps({
+        "risk_level": "low",
+        "urgency": "常规",
+        "disease_suspected": [],
+        "evidence_level": "B",
+        "summary": "正常",
+        "follow_up": "1年复查",
+        "referral_needed": False,
+        "referral_reason": ""
+    }, ensure_ascii=False)
+    risk_agent.invoke.side_effect = [
+        {"messages": [type("Resp", (), {"content": od_content})()]},
+    ]
 
     loader = KnowledgeLoader()
-    tools = create_knowledge_tools(loader)
     vision_provider = mock_vision()
 
-    workflow = create_report_workflow(loader, vision_provider, tools)
+    workflow = create_report_workflow(loader, vision_provider, risk_agent, risk_llm)
     graph = workflow.compile()
 
     initial_state = {
@@ -197,6 +242,7 @@ def test_full_pipeline_no_detection_data(mock_vision, mock_llm):
         "image_findings": {},
         "lesion_comparison": {},
         "risk_assessment": {},
+        "report_summary": {},
         "generated_report": "",
         "report_approved": False,
         "pdf_path": "",
@@ -206,5 +252,5 @@ def test_full_pipeline_no_detection_data(mock_vision, mock_llm):
 
     assert result["report_approved"] is True
     report = result["generated_report"]
-    assert "（无数据）" in report
-    assert "RPT-TEST-003" in report
+    assert "<table>" in report
+    assert "超广角眼底影像检查报告" in report

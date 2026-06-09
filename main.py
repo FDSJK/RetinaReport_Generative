@@ -16,12 +16,13 @@ import os
 
 from src.utils.config import load_config
 from src.vision.provider import create_vision_provider
+from src.agents.risk_assessor import create_risk_llm, create_risk_agent
 from src.knowledge.loader import KnowledgeLoader
 from src.knowledge.tools import create_knowledge_tools
 from src.graph.workflow import create_report_workflow
 
 
-def parse_args() -> argparse.Namespace:
+def parse_args(input_args: list = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         description="UWF 超广角眼底影像报告生成系统",
         formatter_class=argparse.RawDescriptionHelpFormatter,
@@ -41,6 +42,14 @@ def parse_args() -> argparse.Namespace:
         help="左眼 UWF 图像路径"
     )
     parser.add_argument(
+        "--od-lesion", type=str, default=None,
+        help="右眼病灶标注图像路径"
+    )
+    parser.add_argument(
+        "--os-lesion", type=str, default=None,
+        help="左眼病灶标注图像路径"
+    )
+    parser.add_argument(
         "--detection", type=str, default=None,
         help="JSON 病灶检测结果路径"
     )
@@ -57,7 +66,7 @@ def parse_args() -> argparse.Namespace:
         "--output", type=str, default=None,
         help="输出 PDF 路径 (默认: report_YYYYMMDD_HHMMSS.pdf)"
     )
-    return parser.parse_args()
+    return parser.parse_args(input_args)
 
 
 def validate_args(args: argparse.Namespace) -> tuple:
@@ -72,6 +81,12 @@ def validate_args(args: argparse.Namespace) -> tuple:
 
     if args.os and not os.path.exists(args.os):
         return False, f"左眼图像文件不存在: {args.os}"
+
+    if getattr(args, "od_lesion", None) and not os.path.exists(args.od_lesion):
+        return False, f"右眼病灶标注图像文件不存在: {args.od_lesion}"
+
+    if getattr(args, "os_lesion", None) and not os.path.exists(args.os_lesion):
+        return False, f"左眼病灶标注图像文件不存在: {args.os_lesion}"
 
     if args.detection and not os.path.exists(args.detection):
         return False, f"检测数据文件不存在: {args.detection}"
@@ -99,7 +114,17 @@ def _generate_report_id() -> str:
 
 
 def main():
-    args = parse_args()
+    input_args = [
+        "--od", "images/16438564-OD.jpg",
+        "--os", "images/16438564-OS.jpg",
+        "--od-lesion", "images/16438564-lesion-OD.png",
+        "--os-lesion", "images/16438564-lesion-OS.png",
+        "--detection", "data/16438564-lesion-detection.json",
+        "--mode", "auto",
+        "--config", "config.yaml",
+        "--output", "output_report/16438564_report_1.pdf",
+    ]
+    args = parse_args(input_args)
     valid, error = validate_args(args)
     if not valid:
         print(f"❌ 参数错误: {error}", file=sys.stderr)
@@ -118,6 +143,10 @@ def main():
     vision_provider = create_vision_provider(config)
     print("👁️  初始化视觉模型完成")
 
+    risk_llm = create_risk_llm(config)
+    risk_agent = create_risk_agent(config, tools)
+    print("⚕️  初始化风险评估 Agent 完成")
+
     detection_data = {}
     if args.detection:
         with open(args.detection, "r", encoding="utf-8") as f:
@@ -130,12 +159,19 @@ def main():
     if args.os:
         image_paths["OS"] = args.os
 
+    lesion_image_paths = {}
+    if args.od_lesion:
+        lesion_image_paths["OD"] = args.od_lesion
+    if args.os_lesion:
+        lesion_image_paths["OS"] = args.os_lesion
+
     output_path = args.output or _generate_output_path()
     report_id = _generate_report_id()
 
     initial_state = {
         "report_id": report_id,
         "image_paths": image_paths,
+        "lesion_image_paths": lesion_image_paths,
         "detection_data": detection_data,
         "mode": args.mode,
         "output_path": output_path,
@@ -155,7 +191,7 @@ def main():
     print(f"   检测数据: {args.detection or '未提供'}")
     print()
 
-    workflow = create_report_workflow(loader, vision_provider, tools)
+    workflow = create_report_workflow(loader, vision_provider, risk_agent, risk_llm)
     graph = workflow.compile()
 
     print("⚙️  工作流编译完成，开始执行...")
@@ -173,6 +209,12 @@ def main():
     if generated_report:
         print(generated_report)
         print("-" * 40)
+
+        md_output = os.path.splitext(output_path)[0] + ".md"
+        os.makedirs(os.path.dirname(md_output) or ".", exist_ok=True)
+        with open(md_output, "w", encoding="utf-8") as f:
+            f.write(generated_report)
+        print(f"\n📝 Markdown 报告已保存: {md_output}")
 
     pdf_path = final_state.get("pdf_path", "")
     is_fallback = final_state.get("renderer_fallback", False)

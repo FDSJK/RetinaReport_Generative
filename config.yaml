@@ -1,14 +1,21 @@
 vision:
   provider: cloud
   cloud:
-    model: deepseek-chat
-    model_provider: deepseek
+    model: qwen3.7-plus
+    model_provider: openai
+    base_url: https://dashscope.aliyuncs.com/compatible-mode/v1
     temperature: 0.3
   local:
     model: qwen2-vl-7b
     base_url: http://localhost:11434/v1
     api_key: ollama
     temperature: 0.3
+
+risk_assessment:
+  model: qwen3.7-plus
+  model_provider: openai
+  base_url: https://dashscope.aliyuncs.com/compatible-mode/v1
+  temperature: 0.3
 
 report:
   auto_mode: true

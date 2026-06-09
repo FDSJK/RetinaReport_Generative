@@ -8,3 +8,10 @@ venv/
 *.egg-info/
 dist/
 build/
+.vscode/
+.opencode/
+images/
+output_report/
+data/
+OD.json
+

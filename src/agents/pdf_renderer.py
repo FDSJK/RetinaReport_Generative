@@ -1,5 +1,6 @@
 import os
 import re
+import base64
 
 
 def pdf_renderer_node(state: dict, output_path: str) -> dict:
@@ -12,7 +13,7 @@ def pdf_renderer_node(state: dict, output_path: str) -> dict:
     except (ImportError, OSError):
         return {"pdf_path": output_path, "renderer_fallback": True}
 
-    html_content = _markdown_to_html(report)
+    html_content = _markdown_to_html(report, os.path.dirname(output_path) or ".")
 
     os.makedirs(os.path.dirname(output_path) or ".", exist_ok=True)
     HTML(string=html_content).write_pdf(output_path)
@@ -20,35 +21,95 @@ def pdf_renderer_node(state: dict, output_path: str) -> dict:
     return {"pdf_path": output_path}
 
 
-def _markdown_to_html(text: str) -> str:
+def _image_to_data_uri(path: str) -> str:
+    if not os.path.exists(path):
+        return ""
+    try:
+        ext = os.path.splitext(path)[1].lower()
+        mime_map = {
+            ".jpg": "image/jpeg", ".jpeg": "image/jpeg",
+            ".png": "image/png", ".gif": "image/gif", ".bmp": "image/bmp",
+        }
+        mime = mime_map.get(ext, "image/jpeg")
+        with open(path, "rb") as f:
+            encoded = base64.b64encode(f.read()).decode("utf-8")
+        return f"data:{mime};base64,{encoded}"
+    except (IOError, OSError):
+        return ""
+
+
+def _embed_html_images(text: str, base_dir: str) -> str:
+    def _replace_img_src(match):
+        src = match.group(2)
+        if src.startswith("data:"):
+            return match.group(0)
+        full_path = os.path.join(base_dir, src) if not os.path.isabs(src) else src
+        data_uri = _image_to_data_uri(full_path)
+        if data_uri:
+            return match.group(0).replace(f'src="{src}"', f'src="{data_uri}"')
+        return match.group(0)
+
+    return re.sub(r'(<img[^>]*src=")([^"]+)(")', _replace_img_src, text)
+
+
+def _markdown_to_html(text: str, base_dir: str = ".") -> str:
     html = _basic_md_to_html(text)
+    html = _embed_html_images(html, base_dir)
 
     css = """
     <style>
-        body { font-family: 'Helvetica Neue', Arial, sans-serif; max-width: 800px; margin: 0 auto; padding: 40px; color: #333; }
-        h1 { color: #1a1a1a; border-bottom: 2px solid #2563eb; padding-bottom: 12px; font-size: 24px; }
-        h2 { color: #2563eb; margin-top: 36px; font-size: 18px; }
-        h3 { color: #374151; margin-top: 24px; font-size: 16px; }
-        table { width: 100%; border-collapse: collapse; margin: 16px 0; }
-        th { background: #f3f4f6; text-align: left; padding: 8px 12px; font-weight: 600; }
-        td { padding: 8px 12px; border-bottom: 1px solid #e5e7eb; }
-        blockquote { border-left: 4px solid #d1d5db; margin: 16px 0; padding: 0 16px; color: #6b7280; }
-        hr { border: none; border-top: 1px solid #e5e7eb; margin: 24px 0; }
+        @page { size: A4 landscape; margin: 15mm; }
+        body { font-family: 'Helvetica Neue', Arial, sans-serif; max-width: 1000px; margin: 0 auto; padding: 20px; color: #333; }
+        h1 { color: #1a1a1a; border-bottom: 2px solid #2563eb; padding-bottom: 12px; font-size: 22px; }
+        table { width: 100%; border-collapse: collapse; margin: 12px 0; }
+        td { padding: 8px 12px; border: 1px solid #d1d5db; font-size: 13px; vertical-align: top; }
+        img { max-width: 300px; height: auto; }
+        blockquote { border-left: 4px solid #d1d5db; margin: 12px 0; padding: 0 14px; color: #6b7280; font-size: 12px; }
+        hr { border: none; border-top: 1px solid #e5e7eb; margin: 16px 0; }
         strong { color: #111827; }
-        .referral { background: #fef3c7; border-left: 4px solid #f59e0b; padding: 12px; margin: 16px 0; }
     </style>
     """
     return f"<html><head><meta charset='utf-8'>{css}</head><body>{html}</body></html>"
 
 
+html_tags = frozenset({"table", "tr", "td", "th", "thead", "tbody",
+                         "caption", "colgroup", "col", "tfoot"})
+
+
+def _is_html_tag_line(stripped: str) -> bool:
+    m = re.match(r'</?(\w+)', stripped)
+    if m and m.group(1) in html_tags:
+        return True
+    return bool(re.match(r'<(t[dh])\b', stripped))
+
+
 def _basic_md_to_html(text: str) -> str:
     lines = text.split("\n")
     html_lines = []
-    in_table = False
+    in_md_table = False
     in_thead = False
 
     for line in lines:
         stripped = line.strip()
+
+        if _is_html_tag_line(stripped):
+            if in_md_table:
+                html_lines.append("</tbody></table>")
+                in_md_table = False
+                in_thead = False
+            html_lines.append(stripped)
+            continue
+
+        img_match = re.match(r'!\[(.*?)\]\((.*?)\)', stripped)
+        if img_match:
+            alt = img_match.group(1)
+            src = img_match.group(2)
+            data_uri = _image_to_data_uri(src)
+            if data_uri:
+                html_lines.append(f'<img src="{data_uri}" alt="{alt}" style="max-width:48%">')
+            else:
+                html_lines.append(f'<p><em>（{alt}图像不可用：{src}）</em></p>')
+            continue
 
         if stripped.startswith("---"):
             html_lines.append("<hr>")
@@ -68,18 +129,14 @@ def _basic_md_to_html(text: str) -> str:
             html_lines.append(f"<blockquote><p>{_inline_md(stripped[2:])}</p></blockquote>")
             continue
 
-        if stripped.startswith("**⚠️"):
-            html_lines.append(f"<div class='referral'><p>{_inline_md(stripped)}</p></div>")
-            continue
-
         if "|" in stripped and stripped.startswith("|"):
             cells = [c.strip() for c in stripped.split("|")[1:-1]]
             if all(c.startswith("---") or c.startswith(":--") for c in cells):
                 html_lines.append("</thead><tbody>")
                 continue
-            if not in_table:
+            if not in_md_table:
                 html_lines.append("<table><thead>")
-                in_table = True
+                in_md_table = True
                 in_thead = True
             tag = "th" if in_thead else "td"
             html_lines.append(f"<tr>{''.join(f'<{tag}>{_inline_md(c)}</{tag}>' for c in cells)}</tr>")
@@ -88,9 +145,9 @@ def _basic_md_to_html(text: str) -> str:
                 in_thead = False
             continue
         else:
-            if in_table:
+            if in_md_table:
                 html_lines.append("</tbody></table>")
-                in_table = False
+                in_md_table = False
                 in_thead = False
 
         if stripped.startswith("- "):
@@ -103,7 +160,7 @@ def _basic_md_to_html(text: str) -> str:
             if html_lines and not html_lines[-1].startswith("<hr") and not html_lines[-1].startswith("</table"):
                 pass
 
-    if in_table:
+    if in_md_table:
         html_lines.append("</tbody></table>")
 
     return "\n".join(html_lines)

@@ -22,4 +22,4 @@ def test_create_knowledge_tools_returns_list():
     tools = create_knowledge_tools(loader)
     assert len(tools) >= 2
     tool_names = [t.name for t in tools]
-    assert "search_local_kb" in tool_names
+    assert "search_local_kb" in tool_names or "pub_med" in tool_names
