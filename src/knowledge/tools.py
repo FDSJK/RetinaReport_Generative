@@ -1,3 +1,5 @@
+import os
+import re
 from langchain_core.tools import tool
 from src.knowledge.loader import KnowledgeLoader
 
@@ -74,3 +76,39 @@ def create_knowledge_tools(loader: KnowledgeLoader | None = None) -> list:
         PubmedQueryRun(),
         DuckDuckGoSearchRun(),
     ]
+
+
+def _resolve_env_vars(servers: dict) -> dict:
+    resolved = {}
+    for name, cfg in servers.items():
+        resolved[name] = cfg.copy()
+        if "env" in cfg:
+            resolved_env = {}
+            for key, value in cfg["env"].items():
+                match = re.match(r"^\$\{(\w+)\}$", value)
+                if match:
+                    resolved_env[key] = os.environ.get(match.group(1), "")
+                else:
+                    resolved_env[key] = value
+            resolved[name]["env"] = resolved_env
+    return resolved
+
+
+def load_mcp_tools(config: dict) -> list:
+    servers = config.get("mcp_servers", {})
+    if not servers:
+        return []
+
+    resolved = _resolve_env_vars(servers)
+
+    try:
+        import asyncio
+        from langchain_mcp_adapters.client import MultiServerMCPClient
+
+        async def _load():
+            client = MultiServerMCPClient(resolved)
+            return await client.get_tools()
+
+        return asyncio.run(_load())
+    except Exception:
+        return []

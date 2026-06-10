@@ -18,7 +18,7 @@ from src.utils.config import load_config
 from src.vision.provider import create_vision_provider
 from src.agents.risk_assessor import create_risk_llm, create_risk_agent
 from src.knowledge.loader import KnowledgeLoader
-from src.knowledge.tools import create_knowledge_tools
+from src.knowledge.tools import create_knowledge_tools, load_mcp_tools
 from src.graph.workflow import create_report_workflow
 
 
@@ -137,8 +137,13 @@ def main():
     loader = KnowledgeLoader()
     print(f"📚 加载知识库: {len(loader.load_diseases())} 种疾病")
 
-    tools = create_knowledge_tools(loader)
-    print("🔧 初始化工具完成")
+    mcp_tools = load_mcp_tools(config)
+    if mcp_tools:
+        tools = mcp_tools
+        print(f"🔧 通过 MCP 加载 {len(tools)} 个工具")
+    else:
+        tools = create_knowledge_tools(loader)
+        print("🔧 初始化工具完成（本地）")
 
     vision_provider = create_vision_provider(config)
     print("👁️  初始化视觉模型完成")

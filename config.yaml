@@ -24,3 +24,17 @@ report:
 pdf:
   page_size: A4
   font_family: SimSun
+
+mcp_servers:
+  # 示例：通过 stdio 连接 PubMed MCP 服务器
+  # pubmed:
+  #   transport: stdio
+  #   command: npx
+  #   args: ["-y", "@modelcontextprotocol/server-pubmed"]
+  # 示例：通过 stdio 连接 Brave Search MCP 服务器
+  # web_search:
+  #   transport: stdio
+  #   command: npx
+  #   args: ["-y", "@modelcontextprotocol/server-brave-search"]
+  #   env:
+  #     BRAVE_API_KEY: ${BRAVE_API_KEY}
